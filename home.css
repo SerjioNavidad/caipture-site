@@ -151,7 +151,7 @@ html:not(.js) .nojs{display:block;width:360px}
 .badge{display:inline-block}.badge[hidden]{display:none}
 .soon{display:inline-block;background:var(--coral);color:var(--deep);font-weight:700;font-size:18px;padding:17px 26px;border-radius:99px}
 .soon[hidden]{display:none}
-.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px 30px;padding:30px var(--gut) max(30px,env(safe-area-inset-bottom));background:var(--deep);color:var(--soft);font-size:15px}
+.foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px 30px;padding:30px var(--gut) max(30px,env(safe-area-inset-bottom));background:var(--deep);color:var(--soft);font-size:15px}
 .foot nav{display:flex;gap:26px}.foot a{padding:11px 0}
 
 @media(max-aspect-ratio:9/10){

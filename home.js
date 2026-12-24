@@ -87,7 +87,7 @@
   const tick = now => {
     const k = 1 - Math.exp(-Math.min(100, now - last) / 90); last = now;
     const r = film.getBoundingClientRect(), goal = clamp(-r.top / (r.height - vh));
-    if (r.bottom > -100 || cur < 0) { const n = cur < 0 || calm ? goal : Math.abs(goal - cur) < .0004 ? goal : mix(cur, goal, k); if (n !== cur) { cur = n; draw(cur); } }
+    const off = r.bottom <= 0; if (!off || cur !== goal) { const n = off || cur < 0 || calm ? goal : Math.abs(goal - cur) < .0004 ? goal : mix(cur, goal, k); if (n !== cur) { cur = n; draw(cur); } }
     requestAnimationFrame(tick);
   };
   measure(); addEventListener('resize', measure); addEventListener('scroll', navState, { passive: true }); navState(); requestAnimationFrame(tick);
