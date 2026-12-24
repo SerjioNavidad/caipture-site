@@ -8,6 +8,10 @@
   const mix = (a, b, t) => a + (b - a) * t;
   const NS = 'http://www.w3.org/2000/svg';
   const el = (n, at) => { const e = document.createElementNS(NS, n); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  // iOS Safari shows :active press states only when the page listens for touches.
+  document.addEventListener('touchstart', () => {}, { passive: true });
+  const back = t => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
+  const setCount = (e, c) => { c = String(c); if (e.textContent === c) return; e.textContent = c; if (c && !calm) e.animate({ scale: [1.4, 1], opacity: [.3, 1] }, { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
   if (APP_URL) { $('badge').href = APP_URL; $('badge').hidden = false; $('soon').hidden = true; }
 
   // Joints: 0 nose 1 neck 2 lSho 3 lElb 4 lWri 5 rSho 6 rElb 7 rWri 8 lHip 9 lKnee 10 lAnk 11 rHip 12 rKnee 13 rAnk
@@ -64,7 +68,7 @@
     const score = Math.round(mix(74, 97, arm)), st = $('status');
     st.textContent = arm > .97 ? 'Perfect' : (arm > .5 ? 'Good ' : 'Adjust pose ') + score + '%';
     st.className = 'status' + (arm > .97 ? ' ok' : arm > .5 ? ' mid' : '');
-    const c = p < .64 || shut ? '' : 3 - Math.floor((p - .64) / .045); $('count').textContent = c ? Math.max(1, c) : '';
+    const c = p < .64 || shut ? '' : 3 - Math.floor((p - .64) / .045); setCount($('count'), c ? Math.max(1, c) : '');
 
     $('flash').style.opacity = calm || !shut ? 0 : 1 - span(p, .775, .81);
     const out = span(p, .8, .9);
@@ -95,7 +99,7 @@
   const ROUNDS = ['landmarks_stand_5', 'holidays_stand_2', 'landmarks_stand_7'];
   poses.then(all => {
     const svg = $('puppet'), cam = $('cam'), paint = skeleton(svg);
-    let round = 0, goal, pts, busy = false, run = 0;
+    let round = 0, goal, pts, busy = false, auto = false, run = 0;
     const hits = Object.keys(NAMES).map(k => { const c = svg.appendChild(el('circle', { class: 'hit', r: 62, tabindex: 0, role: 'button', 'aria-label': NAMES[k] })); c.k = +k; return c; });
     const dist = i => Math.hypot(pts[i][0] - goal[i][0], pts[i][1] - goal[i][1]);
     const quality = () => pts.map((_, i) => clamp(1.25 - dist(i) / 165));
@@ -107,16 +111,22 @@
       $('score').textContent = pct; $('playTitle').style.fontStretch = mix(62, innerWidth > 1100 ? 100 : 118, clamp((s - .4) / .6)) + '%';
       return Object.keys(NAMES).every(k => q[k] > .86);
     };
+    let held = null;
+    const grab = k => { held = k; hits.forEach(h => { const on = h.k === k; if (on && !calm) h.animate({ scale: [.5, 1.12, 1] }, { duration: 260, easing: 'ease-out' }); h.classList.toggle('held', on); }); };
+    const stop = () => { if (auto) { run++; auto = false; } };
     const move = (k, x, y) => { x = clamp(x, 20, 748); y = clamp(y, 20, 1356); const dx = x - pts[k][0], dy = y - pts[k][1], c = KID[k]; pts[k] = [x, y]; if (c) pts[c] = [pts[c][0] + dx, pts[c][1] + dy]; if (refresh()) shoot(); };
     const shoot = async () => {
       if (busy) return; busy = true; const me = ++run; $('playSay').textContent = 'Perfect. Hold it…';
-      pts = goal.map(p => p.slice()); refresh();
-      for (const n of [3, 2, 1]) { $('camCount').textContent = n; await wait(620); if (me !== run) return; }
+      // The figure settles into the pose with a slight overshoot instead of jumping there.
+      grab(null); const from = pts.map(p => p.slice()), t0 = performance.now();
+      const settle = now => { if (me !== run) return; const t = calm ? 1 : clamp((now - t0) / 380), s = t === 1 ? 1 : back(t); pts = from.map((p, i) => [mix(p[0], goal[i][0], s), mix(p[1], goal[i][1], s)]); refresh(); if (t < 1) requestAnimationFrame(settle); };
+      requestAnimationFrame(settle);
+      for (const n of [3, 2, 1]) { setCount($('camCount'), n); await wait(620); if (me !== run) return; }
       $('camCount').textContent = ''; if (!calm) { $('camFlash').classList.remove('go'); void $('camFlash').offsetWidth; $('camFlash').classList.add('go'); }
-      cam.classList.add('done'); $('playSay').textContent = 'Got it. That’s the photo.'; $('show').disabled = true;
+      cam.classList.add('done'); $('playSay').textContent = 'Got it. That’s the photo.'; $('show').disabled = true; $('next').classList.remove('ghostbtn');
     };
     const load = () => {
-      run++; busy = false; const p = all.find(x => x.id === ROUNDS[round]);
+      run++; busy = auto = false; grab(null); $('next').classList.add('ghostbtn'); const p = all.find(x => x.id === ROUNDS[round]);
       cam.classList.remove('done'); $('camCount').textContent = ''; $('show').disabled = false; $('playSay').textContent = 'Start with an arm.';
       $('camImg').src = `/assets/film/${p.id}.webp`; $('camImg').alt = p.n; $('camTag').textContent = p.n;
       goal = p.k.map(([x, y]) => [x * .768, y * 1.376]); pts = goal.map(q => q.slice());
@@ -125,17 +135,16 @@
         pts[e] = [goal[s][0] + dir * 34, goal[s][1] + L]; pts[w] = [goal[s][0] + dir * 44, goal[s][1] + L * 1.95]; });
       refresh();
     };
-    let held = null;
     const at = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 768 / r.width, (e.clientY - r.top) * 1376 / r.height]; };
-    svg.addEventListener('pointerdown', e => { if (busy || !e.target.classList.contains('hit')) return; const [x, y] = at(e);
+    svg.addEventListener('pointerdown', e => { if (busy || !e.target.classList.contains('hit')) return; stop(); const [x, y] = at(e);
       // Overlapping handles: take the closest joint, not the topmost one.
-      held = hits.reduce((a, b) => Math.hypot(pts[a.k][0] - x, pts[a.k][1] - y) <= Math.hypot(pts[b.k][0] - x, pts[b.k][1] - y) ? a : b).k;
+      grab(hits.reduce((a, b) => Math.hypot(pts[a.k][0] - x, pts[a.k][1] - y) <= Math.hypot(pts[b.k][0] - x, pts[b.k][1] - y) ? a : b).k);
       svg.setPointerCapture(e.pointerId); $('playSay').textContent = NAMES[held]; });
     svg.addEventListener('pointermove', e => { if (held !== null && !busy) move(held, ...at(e)); });
-    for (const t of ['pointerup', 'pointercancel']) svg.addEventListener(t, () => { held = null; });
-    svg.addEventListener('keydown', e => { const d = { ArrowLeft: [-18, 0], ArrowRight: [18, 0], ArrowUp: [0, -18], ArrowDown: [0, 18] }[e.key]; if (!d || busy || !('k' in e.target)) return; e.preventDefault(); move(e.target.k, pts[e.target.k][0] + d[0], pts[e.target.k][1] + d[1]); });
-    $('show').onclick = () => { if (busy) return; busy = true; const me = ++run, from = pts.map(p => p.slice()), t0 = performance.now();
-      const go = now => { if (me !== run) return; const t = calm ? 1 : span((now - t0) / 1100, 0, 1); pts = from.map((p, i) => [mix(p[0], goal[i][0], t), mix(p[1], goal[i][1], t)]); refresh(); if (t < 1) requestAnimationFrame(go); else { busy = false; shoot(); } };
+    for (const t of ['pointerup', 'pointercancel']) svg.addEventListener(t, () => grab(null));
+    svg.addEventListener('keydown', e => { const d = { ArrowLeft: [-18, 0], ArrowRight: [18, 0], ArrowUp: [0, -18], ArrowDown: [0, 18] }[e.key]; if (!d || busy || !('k' in e.target)) return; e.preventDefault(); stop(); move(e.target.k, pts[e.target.k][0] + d[0], pts[e.target.k][1] + d[1]); });
+    $('show').onclick = () => { if (busy || auto) return; auto = true; const me = ++run, from = pts.map(p => p.slice()), t0 = performance.now();
+      const go = now => { if (me !== run) return; const t = calm ? 1 : span((now - t0) / 1100, 0, 1); pts = from.map((p, i) => [mix(p[0], goal[i][0], t), mix(p[1], goal[i][1], t)]); refresh(); if (t < 1) requestAnimationFrame(go); else { auto = false; shoot(); } };
       requestAnimationFrame(go); };
     $('next').onclick = () => { round = (round + 1) % ROUNDS.length; load(); };
     load();
@@ -145,10 +154,11 @@
   poses.then(all => {
     const SETS = [['holidays', 'Holidays', 'Free until January 15.'], ['beach', 'Beach', 'Standing, sitting and lying by the sea.'], ['city', 'City', 'Times Square, Shibuya, Hong Kong neon, London, Dubai.'], ['landmarks', 'Landmarks', 'The Eiffel Tower, the Colosseum, Pisa, the Taj Mahal and more.'], ['pool', 'Pool', 'Infinity edges, rooftops, loungers and floating breakfasts.'], ['ski', 'Slopes', 'Skis, boards, chairlifts and après-ski.']];
     if (Date.now() > new Date(2027, 0, 16)) { SETS[0][2] = 'The Christmas market, the tree, a midnight toast.'; SETS.push(SETS.shift()); }
-    const strip = $('strip'), tabs = $('tabs');
+    const strip = $('strip'), tabs = $('tabs'); let opened = 0;
     const open = id => {
       const set = SETS.find(s => s[0] === id); $('poses').dataset.c = id; $('libNote').textContent = set[2];
       for (const b of tabs.children) b.setAttribute('aria-pressed', b.dataset.c === id);
+      strip.classList.toggle('again', opened++ > 0); // the full deal plays once, later switches are quick
       strip.replaceChildren(...all.filter(p => p.id.startsWith(id + '_')).map((p, i) => {
         const b = document.createElement('button'); b.className = 'pose'; b.style.aspectRatio = p.w + '/760'; b.style.setProperty('--i', Math.min(i, 8));
         const im = new Image(p.w, 760); im.loading = 'lazy'; im.alt = ''; im.draggable = false; im.src = `/assets/p/${p.id}.webp`;
@@ -161,15 +171,25 @@
     };
     SETS.forEach(([id, name]) => { const b = document.createElement('button'); b.dataset.c = id; b.append(name); const s = document.createElement('sup'); s.textContent = all.filter(p => p.id.startsWith(id + '_')).length; b.append(s); b.onclick = () => open(id); tabs.append(b); });
     open(SETS[0][0]);
-    const by = d => strip.scrollBy({ left: d * strip.clientWidth * .7, behavior: calm ? 'auto' : 'smooth' });
+    const by = d => { halt(); strip.scrollBy({ left: d * strip.clientWidth * .7, behavior: calm ? 'auto' : 'smooth' }); };
     $('prev').onclick = () => by(-1); $('fwd').onclick = () => by(1);
-    let sx = null, sl = 0;
-    strip.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) { sx = e.clientX; sl = strip.scrollLeft; } });
-    addEventListener('pointermove', e => { if (sx === null) return; const d = e.clientX - sx; if (Math.abs(d) > 5) strip.classList.add('drag'); strip.scrollLeft = sl - d; });
-    addEventListener('pointerup', () => { sx = null; setTimeout(() => strip.classList.remove('drag')); });
+    let sx = null, sl = 0, lx = 0, lt = 0, v = 0, fling = 0;
+    const halt = () => cancelAnimationFrame(fling);
+    for (const t of ['pointerdown', 'wheel']) strip.addEventListener(t, halt, { passive: true });
+    strip.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) { sx = lx = e.clientX; sl = strip.scrollLeft; lt = e.timeStamp; v = 0; } });
+    addEventListener('pointermove', e => { if (sx === null) return; const d = e.clientX - sx; if (Math.abs(d) > 5) strip.classList.add('drag'); strip.scrollLeft = sl - d; const dt = e.timeStamp - lt; if (dt > 0) { v = mix(v, (lx - e.clientX) / dt, .5); lx = e.clientX; lt = e.timeStamp; } });
+    addEventListener('pointerup', e => { if (sx === null) return; sx = null;
+      if (!calm && e.timeStamp - lt < 80 && Math.abs(v) > .15) { let pos = strip.scrollLeft, prev = performance.now(); const glide = now => { const dt = Math.min(40, now - prev); prev = now; pos += v * dt; v *= Math.exp(-dt / 325); strip.scrollLeft = pos; if (Math.abs(v) > .02) fling = requestAnimationFrame(glide); }; halt(); fling = requestAnimationFrame(glide); }
+       setTimeout(() => strip.classList.remove('drag')); });
   });
 
-  $('ownRange').addEventListener('input', e => $('own').style.setProperty('--x', e.target.value + '%'));
+  const range = $('ownRange'), split = v => $('own').style.setProperty('--x', v + '%');
+  let touched = calm;
+  for (const t of ['pointerdown', 'keydown', 'input']) range.addEventListener(t, () => { touched = true; split(range.value); });
+  // One short sweep shows that the line can be dragged.
+  new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); const t0 = performance.now();
+    const sweep = now => { if (touched) return; const t = clamp((now - t0) / 1500); split(52 - 20 * Math.sin(t * Math.PI * 2) * (1 - t * .4)); if (t < 1) requestAnimationFrame(sweep); else split(range.value); };
+    requestAnimationFrame(sweep); }, { threshold: .5 }).observe($('own'));
   const pv = document.querySelector('.priv .wide');
   new IntersectionObserver(([e]) => { pv.style.fontStretch = e.isIntersecting ? '100%' : '62%'; }, { threshold: .6 }).observe(pv);
 })();
