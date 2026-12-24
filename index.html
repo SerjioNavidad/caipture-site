@@ -3,120 +3,134 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Caipture — AI Pose Camera</title>
-<meta name="description" content="Tired of his terrible photos? Caipture puts a see-through pose on the camera, guides him joint by joint and takes the shot the moment you match.">
+<title>Caipture: AI pose camera for iPhone</title>
+<meta name="description" content="Tired of his terrible photos? Caipture puts a see-through pose on the camera, guides you joint by joint and takes the shot the moment you match.">
 <meta name="theme-color" content="#30111D">
-<meta property="og:title" content="Caipture — AI Pose Camera">
+<link rel="canonical" href="https://caipture.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://caipture.app/">
+<meta property="og:title" content="Caipture: AI pose camera for iPhone">
 <meta property="og:description" content="A see-through pose on the camera, live guidance, and a photo that takes itself.">
-<meta property="og:image" content="https://caipture.app/assets/s-ghost.webp">
+<meta property="og:image" content="https://caipture.app/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.png?v=2">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="/home.css">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/home.css?v=3">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<a class="skip" href="#play">Skip the film</a>
 
-<header class="nav">
-  <a class="brand" href="/" aria-label="Caipture home">
-    <img src="/assets/logo.png?v=2" alt="" width="36" height="36">
-    <span>Caipture</span>
-  </a>
-  <a class="store store--sm" href="#download" data-store>Download</a>
+<header class="nav" id="nav">
+  <a class="brand" href="/"><img src="/assets/logo.png?v=2" alt="" width="40" height="40">Caipture</a>
+  <nav aria-label="Main"><a href="#play">Try it</a><a href="#poses">Poses</a><a class="pill" href="#get">Get the app</a></nav>
 </header>
 
 <main>
 
-<!-- Hero -->
-<section class="hero">
-  <div class="hero__copy">
-    <p class="eyebrow l1">AI pose camera for iPhone</p>
-    <h1 class="l2">Tired of his <span class="grad">terrible photos?</span></h1>
-    <p class="lead l3">Caipture shows whoever holds the phone exactly how to shoot you — a see-through pose on the camera, live guidance, and a shot that takes itself.</p>
-    <div class="cta l4">
-      <a class="badge" href="#download" data-store><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="180" height="60"></a>
-      <span class="note">Free to start · 69 poses</span>
+<!-- The page is one photo shoot: a crooked shot is levelled, matched and taken as you scroll. -->
+<section class="film" id="film" aria-label="How Caipture works">
+  <div class="stage">
+    <div class="group" id="group">
+      <div class="world" id="world">
+        <picture>
+          <source media="(max-aspect-ratio: 9/10)" srcset="/assets/film/plate-m.webp">
+          <img class="plate" src="/assets/film/plate.webp" alt="" fetchpriority="high">
+        </picture>
+        <img class="fig" id="almost" src="/assets/film/almost.webp" alt="A woman on the edge of a Santorini pool, one arm raised">
+        <img class="fig" id="match" src="/assets/film/match.webp" alt="">
+        <img class="fig" id="ghost" src="/assets/film/ghost.webp" alt="">
+        <svg class="fig" id="bones" viewBox="0 0 768 1376" aria-hidden="true"></svg>
+      </div>
+      <div class="frame" id="frame" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+        <span class="status" id="status">Adjust pose</span>
+        <b class="count" id="count"></b>
+      </div>
     </div>
-  </div>
-  <div class="hero__art l5" aria-hidden="true">
-    <figure class="polaroid">
-      <img src="/assets/hero-bad.webp" alt="" width="520" height="780">
-      <figcaption>His usual photo</figcaption>
-    </figure>
-    <div class="phone float">
-      <img src="/assets/hero-good.webp" alt="" width="720" height="1290">
-      <span class="chip chip--coral">✦ With a Caipture pose</span>
+    <div class="hero" id="hero">
+      <h1 id="title">Tired of<br>his terrible<br>photos?</h1>
+      <p>Caipture shows whoever holds the phone exactly how to shoot you.</p>
+      <span class="his">His shot: tilted, feet cut off</span>
     </div>
+    <div class="cap" data-in=".21" data-out=".37"><h2>He points. The pose appears.</h2><p>A see-through photo of the pose sits right on the camera.</p></div>
+    <div class="cap" data-in=".39" data-out=".57"><h2>Red shows what to move.</h2><p>“Raise your right arm a little.” You hear it, so you don’t need to see the screen.</p></div>
+    <div class="cap" data-in=".59" data-out=".75"><h2>All green? Hold it.</h2><p>Match the pose and the countdown starts on its own.</p></div>
+    <div class="cap" data-in=".81" data-out="2"><h2>Nobody pressed the button.</h2><p>That’s the photo. Same place, same person holding the phone.</p></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+    <img class="nojs" src="/assets/film/shot.webp" alt="The finished photo: arm up, perfectly framed over Santorini">
   </div>
 </section>
 
-<!-- How it works -->
-<section class="feature" id="how">
-  <div class="feature__text r">
-    <p class="eyebrow">01 · The pose shows up</p>
-    <h2>He just points.<br>The pose appears.</h2>
-    <p>A see-through photo of the pose sits right on the camera, so anyone can see where you should stand and how — no photography skills needed.</p>
+<section class="play" id="play">
+  <div class="play__text">
+    <h2 class="wide" id="playTitle">Your turn</h2>
+    <p>Drag the red dots until the figure matches the photo underneath. This is what the camera checks while you pose.</p>
+    <p class="score"><b id="score">0</b><span>% match</span></p>
+    <p class="live" id="playSay" aria-live="polite">Start with an arm.</p>
+    <div class="btns"><button id="show">Show me</button><button id="next" class="ghostbtn">Another pose</button></div>
   </div>
-  <div class="phone r tilt"><img src="/assets/s-ghost.webp" alt="Camera with a semi-transparent pose over a Santorini street" loading="lazy" width="720" height="1565"></div>
+  <div class="play__cam" id="cam">
+    <img id="camImg" src="/assets/film/landmarks_stand_5.webp" alt="" loading="lazy" width="768" height="1376">
+    <div class="veil"></div>
+    <svg id="puppet" viewBox="0 0 768 1376" role="group" aria-label="Pose figure. Focus a joint and use the arrow keys to move it."></svg>
+    <b class="count" id="camCount" aria-hidden="true"></b>
+    <span class="tag" id="camTag"></span>
+    <div class="flash" id="camFlash"></div>
+  </div>
 </section>
 
-<section class="feature feature--flip">
-  <div class="feature__text r">
-    <p class="eyebrow">02 · Auto-capture</p>
-    <h2>Snaps itself when you nail it.</h2>
-    <p>The pose fits whoever is in frame. Match it and Caipture says <em>Perfect</em>, counts down and takes the photo — no timer, no running back and forth.</p>
+<section class="lib" id="poses" data-c="holidays">
+  <div class="lib__head">
+    <h2>76 poses, ready before you land</h2>
+    <div class="tabs" id="tabs" role="group" aria-label="Collections"></div>
   </div>
-  <div class="phone r tilt"><img src="/assets/s-countdown.webp" alt="Pose matched with a 3-second countdown" loading="lazy" width="720" height="1565"></div>
+  <div class="strip" id="strip" tabindex="0" aria-label="Poses in this collection"></div>
+  <div class="lib__foot"><p id="libNote"></p><div class="arrows"><button id="prev" aria-label="Scroll back">←</button><button id="fwd" aria-label="Scroll forward">→</button></div></div>
 </section>
 
-<section class="bento">
-  <article class="card card--tall r">
-    <div class="card__text">
-      <p class="eyebrow">03 · Live skeleton</p>
-      <h3>Shows exactly what to fix</h3>
-      <p>Green joints are spot on. Yellow and red show which arm or leg to move.</p>
-    </div>
-    <div class="phone phone--card"><img src="/assets/s-skeleton.webp" alt="Live skeleton with colour-coded joints" loading="lazy" width="720" height="1565"></div>
+<section class="own">
+  <div class="own__pic" id="own">
+    <img src="/assets/film/pool_stand_2.webp" alt="A photo saved from a feed: a woman looking over her shoulder in an infinity pool" loading="lazy" width="768" height="1376">
+    <div class="own__cut"><img src="/assets/film/own-cut.webp" alt="The same woman cut out as a pose guide" loading="lazy" width="768" height="1376"></div>
+    <span class="own__line" aria-hidden="true"></span>
+    <input type="range" id="ownRange" min="0" max="100" value="52" aria-label="Compare the photo with the pose guide">
+  </div>
+  <div class="own__text">
+    <h2>Saw a pose you love? Bring it.</h2>
+    <p>Add any photo from your gallery. Caipture cuts the person out and turns them into a guide you can step into.</p>
+    <p class="fine">Your first custom pose is free.</p>
+  </div>
+</section>
+
+<section class="more">
+  <article>
+    <div class="phone"><img src="/assets/s-ai.webp" alt="AI Smart Mode suggesting a pose in the camera" loading="lazy" width="720" height="1565"></div>
+    <div><h3>No idea how to stand?</h3><p>Stand any way you like. AI Smart Mode finds the closest pose in the library and puts it on screen.</p></div>
   </article>
-  <article class="card card--tall r">
-    <div class="card__text">
-      <p class="eyebrow">04 · AI Smart Mode</p>
-      <h3>Not sure how to pose?</h3>
-      <p>Caipture sees how you're standing and picks the closest pose from the library.</p>
-    </div>
-    <div class="phone phone--card"><img src="/assets/s-ai.webp" alt="AI Smart Mode suggesting a pose" loading="lazy" width="720" height="1565"></div>
-  </article>
-  <article class="card card--wide r">
-    <div class="stat"><b data-count="69">69</b><span>poses</span></div>
-    <div class="stat"><b data-count="5">5</b><span>collections</span></div>
-    <div class="stat"><b>3·2·1</b><span>hands-free shot</span></div>
-    <div class="stat"><b>0</b><span>photos leave your iPhone</span></div>
+  <article>
+    <div class="phone"><img src="/assets/s-skeleton.webp" alt="Live skeleton with colour-coded joints" loading="lazy" width="720" height="1565"></div>
+    <div><h3>Works with a stranger or a tripod</h3><p>Voice guidance tells you which arm or leg to move. Nobody has to know anything about photography.</p></div>
   </article>
 </section>
 
-<!-- Poses marquee -->
-<section class="poses">
-  <div class="poses__head r">
-    <p class="eyebrow">05 · Poses for every trip</p>
-    <h2>Beach, city, landmarks, pools, the slopes</h2>
-    <p>Mostly vertical, made for your feed — and new collections keep coming.</p>
-  </div>
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__row">
-      <img src="/assets/poses/beach_stand_1.webp" alt=""><img src="/assets/poses/city_stand_1.webp" alt=""><img src="/assets/poses/landmarks_stand_1.webp" alt=""><img src="/assets/poses/pool_stand_2.webp" alt=""><img src="/assets/poses/ski_stand_1.webp" alt=""><img src="/assets/poses/city_walk_1.webp" alt=""><img src="/assets/poses/landmarks_sit_1.webp" alt=""><img src="/assets/poses/beach_sit_1.webp" alt=""><img src="/assets/poses/pool_walk_1.webp" alt="">
-    </div>
-    <div class="marquee__row marquee__row--rev">
-      <img src="/assets/poses/ski_sit_1.webp" alt=""><img src="/assets/poses/city_stand_4.webp" alt=""><img src="/assets/poses/landmarks_stand_3.webp" alt=""><img src="/assets/poses/beach_lie_2.webp" alt=""><img src="/assets/poses/pool_sit_1.webp" alt=""><img src="/assets/poses/ski_stand_3.webp" alt=""><img src="/assets/poses/city_sit_2.webp" alt=""><img src="/assets/poses/landmarks_walk_1.webp" alt=""><img src="/assets/poses/pool_stand_1.webp" alt="">
-    </div>
-  </div>
+<section class="priv">
+  <h2 class="wide">Your photos stay yours</h2>
+  <dl>
+    <div><dt>On your iPhone</dt><dd>Pose detection runs on the device. Your camera and photos never leave it.</dd></div>
+    <div><dt>No account</dt><dd>Open the app and pick a pose. There is nothing to sign up for.</dd></div>
+    <div><dt>No tracking</dt><dd>No ads and no analytics, in the app or on this page.</dd></div>
+  </dl>
 </section>
 
-<!-- Privacy + CTA -->
-<section class="closing" id="download">
-  <div class="closing__card r">
-    <img class="closing__logo" src="/assets/logo.png?v=2" alt="" width="96" height="96">
-    <h2>Private by design</h2>
-    <p>Pose detection runs entirely on your iPhone. No account, no tracking — your camera and photos never leave your device.</p>
-    <a class="badge" href="#download" data-store><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="180" height="60"></a>
+<section class="get" id="get">
+  <picture><source media="(max-aspect-ratio: 9/10)" srcset="/assets/film/shot-tall.webp"><img class="get__bg" src="/assets/og-wide.webp" alt="" loading="lazy"></picture>
+  <div class="get__text">
+    <h2>Go get<br>the photo.</h2>
+    <div class="get__card"><p>Free to start, with one PRO pose to try every day. For iPhone with iOS 17 or later, in 15 languages.</p>
+    <a class="badge" id="badge" hidden><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="180" height="60"></a>
+    <span class="soon" id="soon">Coming soon to the App Store</span></div>
   </div>
 </section>
 
@@ -124,9 +138,9 @@
 
 <footer class="foot">
   <span>© 2026 Samui Robotics Company Limited</span>
-  <nav><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="mailto:support@caipture.app">Support</a></nav>
+  <nav aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="mailto:support@caipture.app">Support</a></nav>
 </footer>
 
-<script src="/home.js" defer></script>
+<script src="/home.js?v=3" defer></script>
 </body>
 </html>
