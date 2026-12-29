@@ -1,6 +1,6 @@
 (() => {
   // Set the App Store link here on release day; the "coming soon" label then turns into Apple's badge.
-  const APP_URL = '';
+  const APP_URL = 'https://apps.apple.com/app/id6825358822';
   const $ = id => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
